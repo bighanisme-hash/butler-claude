@@ -10,7 +10,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon01-192.png">
 <link rel="apple-touch-icon" href="icon01-192.png">
 <script>
-// 從桌面圖示打開時（?go=1）直接前往管家；一般打開則停在安裝說明。
+// 從桌面圖示打開時（?go=1）直接前往管家；一般打開則停在安裝頁。
 if (new URLSearchParams(location.search).has('go'))
   location.replace('https://claude.ai/artifact/M9a4iFWjn3ZHTWWwbXzSqY');
 </script>
@@ -20,21 +20,46 @@ body{margin:0;min-height:100vh;padding:32px 24px;background:radial-gradient(circ
 main{width:100%;max-width:360px}
 img{display:block;width:190px;height:190px;margin:0 auto}
 h1{margin:12px 0 20px;text-align:center;font-size:34px;line-height:1.3;color:#f8e8c8}
-a{display:block;padding:14px;border-radius:32px;border:3px solid #2a1b14;box-shadow:0 5px 0 #2a1b14;background:#e5ad50;color:#2a1b14;text-align:center;text-decoration:none;font-weight:700;font-size:20px}
-a:focus-visible{outline:3px solid #fff;outline-offset:3px}
-ol{margin:26px 0 0;padding:16px 18px 16px 40px;border-radius:18px;border:3px solid #2a1b14;background:#f8e8c8}
+a,button{display:block;width:100%;padding:14px;border-radius:32px;border:3px solid #2a1b14;box-shadow:0 5px 0 #2a1b14;background:#e5ad50;color:#2a1b14;text-align:center;text-decoration:none;font-family:inherit;font-weight:700;font-size:22px;line-height:1.5;cursor:pointer}
+[hidden]{display:none}
+button:disabled{opacity:.6}
+.sub{background:none;border:0;box-shadow:none;color:#f8e8c8;font-size:17px;text-decoration:underline;margin-top:8px}
+.box{margin:20px 0 0;padding:14px 18px;border-radius:18px;border:3px solid #2a1b14;background:#f8e8c8}
+details.box{margin-top:8px;font-size:16px}summary{cursor:pointer;font-weight:700}p{margin:8px 0 0}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #fff;outline-offset:3px}
+ol{margin:4px 0 0;padding:0 0 0 24px}
 </style>
 </head>
 <body>
 <main>
 <img src="icon01-512.png" alt="管家圖示">
 <h1>管家克勞德</h1>
-<a href="https://claude.ai/artifact/M9a4iFWjn3ZHTWWwbXzSqY">打開管家</a>
-<ol>
-<li>按 Chrome 右上角的「⋮」（電腦按網址列右邊的安裝圖示）</li>
-<li>選「加到主畫面」</li>
-<li>按「安裝」；如果不能安裝，改選「建立捷徑」</li>
-</ol>
+<button id="go" hidden>安裝到桌面</button>
+<a id="chrome" hidden>用 Chrome 開啟再安裝</a>
+<div class="box" id="msg" role="status">正在檢查您的裝置…</div>
+<a class="sub" href="https://claude.ai/artifact/M9a4iFWjn3ZHTWWwbXzSqY">不安裝，直接打開管家</a>
+<details class="box"><summary>桌面上還是舊圖示？</summary><p id="old"></p></details>
 </main>
+<script>
+{
+const $=i=>document.getElementById(i),ua=navigator.userAgent,android=/Android/i.test(ua),ios=/iPhone|iPad|iPod/i.test(ua)||(/Mac/.test(ua)&&navigator.maxTouchPoints>1);
+const inApp=/; wv\)|\bLine\/|FBAN|FBAV|Instagram|MicroMessenger/i.test(ua),samsung=/SamsungBrowser/i.test(ua),edge=/Edg/i.test(ua),firefox=/Firefox/i.test(ua),chrome=/Chrome\//.test(ua)&&!inApp&&!samsung&&!/OPR\//.test(ua);
+const steps=(head,list)=>{const b=document.createElement('b'),o=document.createElement('ol');b.textContent=head;for(const x of list){const l=document.createElement('li');l.textContent=x;o.append(l)}$('msg').replaceChildren(b,o)},p2=()=>{if(ios)return;const p=document.createElement('p');p.textContent='如果已經裝過，要先移除舊的，才會出現安裝按鈕。';$('msg').append(p)};
+const manual=()=>{
+  if(android)steps('請這樣安裝',['按右上角的「⋮」','選「加到主畫面」','按「安裝」；不能安裝就選「建立捷徑」']);
+  else steps('請這樣安裝',edge?['按右上角的「⋯」','選「更多工具」或「應用程式」','選「將此網站安裝為應用程式」']:['按網址列右邊的安裝圖示','按「安裝」','沒看到圖示時，按「⋮」→「投放、儲存與分享」→「將網頁安裝為應用程式」']);p2()};
+let ask=null,done=false,timer=0;
+$('old').textContent=android?'長按桌面上的舊圖示，選「解除安裝」或「移除」，再回到這一頁安裝。對話和行程不會消失。':'打開舊的管家視窗，按右上角的「⋮」→「解除安裝」，不要勾選刪除資料。如果只是捷徑，直接刪除。接著回到這一頁安裝。';
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;if(done)return;clearTimeout(timer);$('go').hidden=false;$('msg').textContent='按上面的按鈕，再按「安裝」就完成了。'});
+$('go').onclick=async()=>{if(!ask)return;const a=ask;ask=null;$('go').disabled=true;
+  try{a.prompt();const r=await a.userChoice;if(done)return;if(r.outcome==='accepted')$('msg').textContent='正在安裝，大約需要半分鐘。完成後桌面會出現管家圖示。';else{$('go').hidden=true;manual()}}
+  catch{$('go').hidden=true;manual()}$('go').disabled=false;if(!done&&!ask)$('go').hidden=true};
+addEventListener('appinstalled',()=>{done=true;clearTimeout(timer);$('go').hidden=true;$('msg').textContent='安裝好了！請從桌面或應用程式清單打開「管家克勞德」。第一次說話時，請允許使用麥克風。'});
+if(android&&!chrome){$('chrome').href='intent://'+location.host+location.pathname+'#Intent;scheme=https;package=com.android.chrome;end';$('chrome').hidden=false;$('msg').textContent='這個瀏覽器不適合安裝管家。請按上面的按鈕，改用 Chrome。'}
+else if(ios)steps('iPhone 或 iPad 請這樣安裝',['用 Safari 開啟這一頁','按分享按鈕','選「加入主畫面」']);
+else if(!chrome)$('msg').textContent='請改用電腦的 Chrome 或 Edge 開啟這一頁。';
+else timer=setTimeout(()=>{if(!ask&&!done)manual()},3000);
+}
+</script>
 </body>
 </html>
