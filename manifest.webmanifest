@@ -2,7 +2,7 @@
   "name": "管家克勞德",
   "short_name": "管家克勞德",
   "lang": "zh-Hant-TW",
-  "id": "./",
+  "id": "/butler-claude/app01",
   "start_url": "./?go=1",
   "scope": "./",
   "display": "standalone",
